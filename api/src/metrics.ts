@@ -43,6 +43,14 @@ export const nsjailSetupGateWatchdogFires = new Counter({
   help: 'NsJail setup gate watchdog releases (post-mount marker never observed before deadline)',
 });
 
+/* Host time minus guest time, as applied to execution-manifest checks. A
+ * value far from zero means the microVM clock has drifted and is being
+ * corrected; see clock.ts. */
+export const hostClockOffsetSeconds = new Gauge({
+  name: 'codeapi_sandbox_host_clock_offset_seconds',
+  help: 'Host clock minus sandbox-runner clock, as applied to execution-manifest checks',
+});
+
 function routeLabel(req: Request): string {
   if (req.path === '/') return '/';
   if (req.path === '/metrics') return '/metrics';

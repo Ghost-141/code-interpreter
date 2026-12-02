@@ -206,6 +206,10 @@ services:
             - SANDBOX_REQUIRE_EGRESS_MANIFEST=${SANDBOX_REQUIRE_EGRESS_MANIFEST:-true}
             - SANDBOX_EXECUTION_MANIFEST_PUBLIC_KEY=${SANDBOX_EXECUTION_MANIFEST_PUBLIC_KEY:-MCowBQYDK2VwAyEAeY3PRoTS3adfU6E3gQUB5hSZdrdMSw6OrKkH4UhYh0U=}
             - SANDBOX_RUNNER_FD_LIVENESS_LIMIT=${SANDBOX_RUNNER_FD_LIVENESS_LIMIT:-40000}
+            # Marks the runner unhealthy when its host-corrected clock is this far off.
+            # The runner corrects microVM drift itself (api/src/clock.ts), so this only
+            # trips when that correction stops working. Must stay below 30 - 5.
+            - SANDBOX_RUNNER_CLOCK_SKEW_LIVENESS_LIMIT_SECONDS=${SANDBOX_RUNNER_CLOCK_SKEW_LIVENESS_LIMIT_SECONDS:-20}
         ulimits:
             nofile:
                 soft: 65536

@@ -13,6 +13,7 @@ import {
 } from '../job';
 import { EXECUTION_MANIFEST_HEADER, ExecutionManifestError, type ExecutionManifestClaims } from '../execution-manifest';
 import { verifyExecuteRequestManifest } from '../execution-manifest-request';
+import { hostNowSeconds } from '../clock';
 import { EGRESS_GRANT_HEADER } from '../egress';
 import { activeSandboxExecutions, recordSandboxExecution } from '../metrics';
 import { classifySandboxSafeError } from '../safe-error';
@@ -433,6 +434,7 @@ router.post('/execute', express.json({ limit: config.execute_body_limit }), asyn
           secret: config.execution_manifest_secret,
           body: req.body,
           bodyHashRequiredAfterSeconds: config.execution_manifest_body_hash_required_after_seconds,
+          nowSeconds: hostNowSeconds(),
         });
       } catch (error) {
         metricsOutcome = 'manifest_error';

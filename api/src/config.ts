@@ -27,6 +27,12 @@ const requireExecutionManifest = (
   process.env.SANDBOX_REQUIRE_EGRESS_MANIFEST
   ?? (egressGatewayUrl ? 'true' : 'false')
 ) === 'true';
+/** Host-side endpoint whose HTTP `Date` header the runner uses as host time. */
+export function hostClockUrl(egressGatewayUrl: string): string | undefined {
+  const base = egressGatewayUrl.trim().replace(/\/+$/, '');
+  return base ? `${base}/live` : undefined;
+}
+
 const sandboxStartedAtSeconds = Math.floor(Date.now() / 1000);
 
 function cleanDirectory(raw: string | undefined): string | undefined {
@@ -114,6 +120,7 @@ export const config = {
   max_input_files: safeInt(process.env.SANDBOX_MAX_INPUT_FILES, 256),
   prime_concurrency: safeInt(process.env.SANDBOX_PRIME_CONCURRENCY, 8),
   egress_gateway_url: egressGatewayUrl,
+  host_clock_url: hostClockUrl(egressGatewayUrl),
   file_server_url: process.env.FILE_SERVER_URL ?? '',
   max_nesting_depth: safeInt(process.env.SANDBOX_MAX_NESTING_DEPTH, 10),
   max_path_length: safeInt(process.env.SANDBOX_MAX_PATH_LENGTH, 256),
