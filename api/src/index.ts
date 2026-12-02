@@ -3,6 +3,7 @@ import { loadPackages } from './runtime';
 import { logger } from './logger';
 import { config } from './config';
 import { validateHardenedSandboxStartup } from './secure-startup';
+import { hostDateHeader, startHostClockSync } from './clock';
 import { initializeSandboxWorkspaceIsolation, startWorkspaceReaper } from './workspace-isolation';
 import { httpMetricsMiddleware, metricsHandler } from './metrics';
 import { positiveInt, shutdownTelemetry, traceHttpRequest } from './telemetry';
@@ -13,6 +14,7 @@ import lifecycleRouter, { LIFECYCLE_HOOK_BASE_PATH } from './api/lifecycle';
 
 const app = express();
 
+app.use(hostDateHeader);
 app.use(traceHttpRequest('codeapi.sandbox_runner.request'));
 app.use(httpMetricsMiddleware);
 app.use(express.urlencoded({ extended: true }));
@@ -69,6 +71,7 @@ async function main(): Promise<void> {
   validateHardenedSandboxStartup();
   await initializeSandboxWorkspaceIsolation();
   await startWarmupCommand();
+  const stopHostClockSync = await startHostClockSync(config.host_clock_url);
 
   const [address, port] = config.bind_address.split(':');
   const stopWorkspaceReaper = startWorkspaceReaper();
@@ -110,6 +113,7 @@ async function main(): Promise<void> {
     if (shuttingDown) return;
     shuttingDown = true;
     stopWorkspaceReaper();
+    stopHostClockSync();
     await closeHttpServerWithTimeout();
     await stopToolCallSocketProxy().catch((err) => {
       logger.warn({ err }, 'Tool-call socket proxy shutdown failed');
