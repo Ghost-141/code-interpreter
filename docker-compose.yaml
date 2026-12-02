@@ -40,6 +40,9 @@ services:
             - EXECUTION_MANIFEST_MAX_OUTPUT_FILES=${EXECUTION_MANIFEST_MAX_OUTPUT_FILES:-}
             - EXECUTION_MANIFEST_MAX_REQUESTS=${EXECUTION_MANIFEST_MAX_REQUESTS:-}
             - CODEAPI_HTTP_JSON_LIMIT=${CODEAPI_HTTP_JSON_LIMIT:-50mb}
+            # Largest file /upload accepts, in bytes. Synapse caps chat uploads at 30 MB, so this
+            # must be at least 30 MiB; the code default is 25 MiB.
+            - MAX_FILE_SIZE=${MAX_FILE_SIZE:-31457280}
             - SANDBOX_RUN_MEMORY_LIMIT=${SANDBOX_RUN_MEMORY_LIMIT:-}
             - MAX_REQUESTS=${MAX_REQUESTS:-}
             - SERVICE_PORT=3112
